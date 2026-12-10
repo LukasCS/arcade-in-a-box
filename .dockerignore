@@ -1,0 +1,10 @@
+# Every image is built from the project folder; keep what no image needs out of the build.
+.git
+.github
+docs
+site
+measured
+tools
+node_modules
+**/target
+*.md

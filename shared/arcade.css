@@ -1,0 +1,21 @@
+/* The look every game shares. Each image gets its own copy at build time. */
+:root { --bg: #10131a; --card: #1a1f2b; --ink: #eef1f6; --soft: #aab3c2; --line: #343c4d; --brand: #8bd3ff; --brand-ink: #062233; --good: #7ee2a8; --bad: #ff9d8a; --hot: #ffd166; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+main { max-width: 420px; margin: 0 auto; padding: 14px; text-align: center; }
+h1 { font-size: 1.4rem; margin: 0 0 4px; }
+.how { color: var(--soft); margin: 0 0 12px; min-height: 3em; }
+.status { color: var(--soft); min-height: 1.6em; margin: 10px 0; font-variant-numeric: tabular-nums; }
+button { font: inherit; font-weight: 600; color: var(--brand-ink); background: var(--brand); border: 1px solid var(--brand); border-radius: 8px; padding: 8px 18px; min-height: 44px; min-width: 44px; cursor: pointer; }
+button.quiet { background: transparent; color: var(--brand); }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
+canvas { display: block; margin: 0 auto; max-width: 100%; background: #0a0c11; border: 1px solid var(--line); border-radius: 10px; touch-action: none; }
+.row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 12px 0; }
+.over { margin: 14px auto 0; padding: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.over h2 { margin: 0 0 6px; font-size: 1.15rem; }
+.over .points { font-size: 2rem; font-weight: 700; color: var(--hot); font-variant-numeric: tabular-nums; }
+.over label { display: block; color: var(--soft); font-size: .9rem; margin-top: 8px; }
+.over input { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--soft); border-radius: 6px; padding: 8px 10px; min-height: 44px; width: 12em; text-align: center; }
+.over .saved { color: var(--good); min-height: 1.5em; margin: 8px 0 0; }
+.over .saved.bad { color: var(--bad); }

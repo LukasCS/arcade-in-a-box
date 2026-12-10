@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arcade in a Box</title>
+<meta name="description" content="Five small games, each in its own Docker container built a different way. One command starts all of them. The smallest image wins.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Arcade in a Box</h1>
+  <p class="lead">Five small games. Each one lives in its own container, built a different way: C, Rust, Go, nginx, Python. One command starts all of them.</p>
+  <p id="mode" class="mode" role="status">Looking for the containers</p>
+</header>
+<main>
+  <section aria-labelledby="games-title">
+    <h2 id="games-title">The games</h2>
+    <ul id="games" class="games"></ul>
+  </section>
+
+  <section id="player" class="player" aria-labelledby="player-title" hidden>
+    <div class="player-head">
+      <h2 id="player-title">Playing</h2>
+      <button type="button" id="close" class="quiet">Close the game</button>
+    </div>
+    <iframe id="frame" title="The game"></iframe>
+  </section>
+
+  <section aria-labelledby="sizes-title">
+    <h2 id="sizes-title">The smallest image wins</h2>
+    <p class="note" id="sizes-note"></p>
+    <div class="scroll">
+      <table id="sizes">
+        <thead><tr><th scope="col">Place</th><th scope="col">Image</th><th scope="col">What is inside</th><th scope="col" class="num">Size</th><th scope="col" class="num">Times the smallest</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="scores-title">
+    <h2 id="scores-title">High scores</h2>
+    <p class="note" id="scores-note"></p>
+    <div id="scores" class="scores"></div>
+  </section>
+
+  <section aria-labelledby="run-title" class="run">
+    <h2 id="run-title">Run it yourself</h2>
+    <pre><code>git clone https://github.com/LukasCS/arcade-in-a-box
+cd arcade-in-a-box
+docker compose up</code></pre>
+    <p class="note">Then open <code>http://localhost:8005</code>. Code and explanations: <a href="https://github.com/LukasCS/arcade-in-a-box">github.com/LukasCS/arcade-in-a-box</a>.</p>
+  </section>
+</main>
+<script src="lobby.js"></script>
+</body>
+</html>

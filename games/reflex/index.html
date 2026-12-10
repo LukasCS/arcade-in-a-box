@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reflex</title>
+<link rel="stylesheet" href="arcade.css">
+<style>
+#pad { width: 100%; max-width: 320px; height: 220px; font-size: 1.5rem; border-width: 3px; background: var(--card); color: var(--ink); border-color: var(--line); }
+body[data-state=wait] #pad { background: #4a1f1a; border-color: var(--bad); }
+body[data-state=go] #pad { background: #14472c; border-color: var(--good); }
+</style>
+</head>
+<body data-state="ready">
+<main>
+  <h1>Reflex</h1>
+  <p class="how">Press the pad to begin a round. It turns red: wait. It turns green and says "Now": press as fast as you can. Three rounds.</p>
+  <button type="button" id="pad">Begin round 1</button>
+  <p class="status" id="status" role="status">Points: 1,000 minus your milliseconds, averaged. Too early gives 0.</p>
+</main>
+<script src="arcade.js"></script>
+<script>
+const pad = document.getElementById('pad');
+const status = document.getElementById('status');
+const ROUNDS = 3;
+let results = [], timer = 0, wentAt = 0;
+
+function next() {
+  if (results.length === ROUNDS) {
+    const points = Math.round(results.reduce((a, b) => a + b, 0) / ROUNDS);
+    pad.textContent = 'Begin round 1';
+    Arcade.finish('reflex', points, () => { results = []; Arcade.state('ready'); status.textContent = ''; });
+    results = [];
+    return;
+  }
+  Arcade.state('ready');
+  pad.textContent = `Begin round ${results.length + 1}`;
+}
+
+pad.addEventListener('click', () => {
+  const state = document.body.dataset.state;
+  if (state === 'ready' || state === 'over') {
+    document.querySelector('.over')?.remove();
+    Arcade.state('wait');
+    pad.textContent = 'Wait';
+    timer = setTimeout(() => {
+      wentAt = performance.now();
+      pad.textContent = 'Now';
+      Arcade.state('go');
+    }, 1000 + Math.random() * 2000);
+  } else if (state === 'wait') {
+    clearTimeout(timer);
+    results.push(0);
+    status.textContent = `Round ${results.length}: too early, 0 points`;
+    next();
+  } else if (state === 'go') {
+    const ms = Math.round(performance.now() - wentAt);
+    results.push(Math.max(0, 1000 - ms));
+    status.textContent = `Round ${results.length}: ${ms} ms`;
+    next();
+  }
+});
+</script>
+</body>
+</html>

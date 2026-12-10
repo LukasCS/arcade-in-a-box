@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aim</title>
+<link rel="stylesheet" href="arcade.css">
+<style>
+#field { position: relative; width: 100%; max-width: 320px; height: 320px; margin: 0 auto; background: #0a0c11; border: 1px solid var(--line); border-radius: 10px; }
+#target { position: absolute; width: 48px; height: 48px; min-width: 0; padding: 0; border-radius: 50%; background: var(--hot); border-color: var(--hot); }
+</style>
+</head>
+<body data-state="ready">
+<main>
+  <h1>Aim</h1>
+  <p class="how">Ten targets, one after the other. Hit each as fast as you can. A press beside the target costs half a second.</p>
+  <div id="field"><button type="button" id="target" hidden aria-label="Target"></button></div>
+  <div class="row"><button type="button" id="start">Start</button></div>
+  <p class="status" id="status" role="status">Points: 2,000 minus one for every hundredth of a second.</p>
+</main>
+<script src="arcade.js"></script>
+<script>
+const field = document.getElementById('field');
+const target = document.getElementById('target');
+const status = document.getElementById('status');
+const TARGETS = 10;
+let hit = 0, began = 0, penalty = 0;
+
+function place() {
+  target.style.left = `${Math.floor(Math.random() * (field.clientWidth - 48))}px`;
+  target.style.top = `${Math.floor(Math.random() * (field.clientHeight - 48))}px`;
+  target.dataset.n = String(hit + 1);
+}
+
+function start() {
+  document.querySelector('.over')?.remove();
+  hit = 0; penalty = 0; began = performance.now();
+  document.getElementById('start').disabled = true;
+  target.hidden = false;
+  place();
+  status.textContent = `Target 1 of ${TARGETS}`;
+  Arcade.state('playing');
+  target.focus();
+}
+
+target.addEventListener('click', (event) => {
+  event.stopPropagation();
+  if (document.body.dataset.state !== 'playing') return;
+  hit += 1;
+  if (hit === TARGETS) {
+    const ms = performance.now() - began + penalty;
+    target.hidden = true;
+    document.getElementById('start').disabled = false;
+    status.textContent = `${(ms / 1000).toFixed(2)} seconds${penalty ? `, ${penalty / 500} beside` : ''}`;
+    Arcade.finish('aim', Math.max(0, 2000 - Math.round(ms / 10)), start);
+    return;
+  }
+  place();
+  status.textContent = `Target ${hit + 1} of ${TARGETS}`;
+});
+field.addEventListener('click', () => {
+  if (document.body.dataset.state === 'playing') penalty += 500;
+});
+document.getElementById('start').addEventListener('click', start);
+</script>
+</body>
+</html>

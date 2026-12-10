@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiles</title>
+<link rel="stylesheet" href="arcade.css">
+<style>
+.board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 300px; margin: 0 auto; }
+.board button { height: 92px; font-size: 1.8rem; background: var(--card); color: var(--ink); border: 2px solid var(--line); }
+.board button.gap { visibility: hidden; }
+.board button.movable { border-color: var(--brand); }
+</style>
+</head>
+<body data-state="ready">
+<main>
+  <h1>Tiles</h1>
+  <p class="how">Put the tiles in order, 1 to 8, with the gap last. Press a tile next to the gap to slide it.</p>
+  <div class="board" id="board" aria-label="Sliding puzzle, three by three"></div>
+  <div class="row"><button type="button" id="start">Shuffle</button></div>
+  <p class="status" id="status" role="status">Points: 1,000 minus 10 for every move.</p>
+</main>
+<script src="arcade.js"></script>
+<script>
+const board = document.getElementById('board');
+const status = document.getElementById('status');
+let cells = [1, 2, 3, 4, 5, 6, 7, 8, 0], moves = 0, playing = false;
+
+function neighbours(i) {
+  const out = [];
+  if (i % 3 > 0) out.push(i - 1);
+  if (i % 3 < 2) out.push(i + 1);
+  if (i > 2) out.push(i - 3);
+  if (i < 6) out.push(i + 3);
+  return out;
+}
+
+function draw() {
+  const gap = cells.indexOf(0);
+  board.dataset.cells = cells.join('');
+  board.replaceChildren(...cells.map((value, i) => {
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.textContent = value || '';
+    tile.dataset.at = String(i);
+    if (!value) { tile.className = 'gap'; tile.tabIndex = -1; tile.setAttribute('aria-hidden', 'true'); }
+    else {
+      const movable = playing && neighbours(gap).includes(i);
+      tile.disabled = !movable;
+      if (movable) tile.className = 'movable';
+      tile.setAttribute('aria-label', `Tile ${value}${movable ? ', slides into the gap' : ''}`);
+      tile.addEventListener('click', () => move(i));
+    }
+    return tile;
+  }));
+}
+
+function move(i) {
+  const gap = cells.indexOf(0);
+  if (!playing || !neighbours(gap).includes(i)) return;
+  cells[gap] = cells[i];
+  cells[i] = 0;
+  moves += 1;
+  status.textContent = `${moves} moves`;
+  if (cells.join('') === '123456780') {
+    playing = false;
+    draw();
+    Arcade.finish('tiles', Math.max(10, 1000 - moves * 10), start);
+    return;
+  }
+  draw();
+  board.querySelector('.movable')?.focus();
+}
+
+function start() {
+  document.querySelector('.over')?.remove();
+  cells = [1, 2, 3, 4, 5, 6, 7, 8, 0];
+  // Shuffling by legal moves keeps the puzzle solvable.
+  let before = -1;
+  for (let n = 0; n < 60 || cells.join('') === '123456780'; n += 1) {
+    const gap = cells.indexOf(0);
+    const options = neighbours(gap).filter((i) => i !== before);
+    const pick = options[Math.floor(Math.random() * options.length)];
+    cells[gap] = cells[pick];
+    cells[pick] = 0;
+    before = gap;
+  }
+  moves = 0;
+  playing = true;
+  status.textContent = '0 moves';
+  Arcade.state('playing');
+  draw();
+}
+
+document.getElementById('start').addEventListener('click', start);
+draw();
+</script>
+</body>
+</html>

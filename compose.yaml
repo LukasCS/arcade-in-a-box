@@ -1,0 +1,93 @@
+# Arcade in a Box: `docker compose up` and open http://localhost:8005
+#
+# Eight containers. Only the lobby can be reached from outside, and only from this computer.
+# The games and the score service sit on a network without a way out.
+name: arcade
+
+# What every container gets: a file system it cannot write to, no Linux capabilities,
+# no way to gain privileges, and a cap on memory and on the number of processes.
+x-hardened: &hardened
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 64
+  mem_limit: 64m
+  restart: "no"
+  pull_policy: build # these images exist only here; never look for them in a registry
+
+x-game: &game
+  <<: *hardened
+  networks: [inside]
+
+services:
+  dodge:
+    <<: *game
+    image: arcade/dodge
+    build: { context: ., dockerfile: games/dodge/Dockerfile }
+
+  echo:
+    <<: *game
+    image: arcade/echo
+    build: { context: ., dockerfile: games/echo/Dockerfile }
+
+  reflex:
+    <<: *game
+    image: arcade/reflex
+    build: { context: ., dockerfile: games/reflex/Dockerfile }
+
+  tiles:
+    <<: *game
+    image: arcade/tiles
+    build: { context: ., dockerfile: games/tiles/Dockerfile }
+    tmpfs: [/tmp] # nginx keeps its process number and temporary files there
+
+  aim:
+    <<: *game
+    image: arcade/aim
+    build: { context: ., dockerfile: games/aim/Dockerfile }
+
+  scores:
+    <<: *game
+    image: arcade/scores
+    build: { context: ., dockerfile: scores/Dockerfile }
+    mem_limit: 128m
+    volumes: ["scores:/data"] # the high scores outlive the containers
+
+  # Runs once and exits. It is the only container that sees the Docker socket, and whoever can
+  # talk to that socket controls the whole engine (":ro" does not change that). So it gets no
+  # network at all, and its program does one request: list the images.
+  weigh:
+    <<: *hardened
+    image: arcade/weigh
+    build: { context: ., dockerfile: weigh/Dockerfile }
+    user: "0:0" # the socket belongs to root
+    network_mode: none
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - weights:/out
+
+  lobby:
+    <<: *hardened
+    image: arcade/lobby
+    build: { context: ., dockerfile: lobby/Dockerfile }
+    tmpfs: [/tmp]
+    networks: [inside, outside]
+    ports: ["127.0.0.1:${ARCADE_PORT:-8005}:8080"]
+    volumes: ["weights:/weights:ro"]
+    depends_on:
+      dodge: { condition: service_healthy }
+      echo: { condition: service_healthy }
+      reflex: { condition: service_healthy }
+      tiles: { condition: service_healthy }
+      aim: { condition: service_healthy }
+      scores: { condition: service_healthy }
+      weigh: { condition: service_completed_successfully }
+
+networks:
+  inside:
+    internal: true
+  outside: {}
+
+volumes:
+  scores: {}
+  weights: {}

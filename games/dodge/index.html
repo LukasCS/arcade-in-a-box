@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dodge</title>
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body data-state="ready">
+<main>
+  <h1>Dodge</h1>
+  <p class="how">Blocks fall. Step aside with the arrow keys or the two buttons. Every third block aims at you, so standing still does not work.</p>
+  <canvas id="field" width="320" height="400" role="img" aria-label="Eight lanes with falling blocks and your square at the bottom"></canvas>
+  <div class="row">
+    <button type="button" id="left" aria-label="Step left">&#9664;</button>
+    <button type="button" id="start">Start</button>
+    <button type="button" id="right" aria-label="Step right">&#9654;</button>
+  </div>
+  <p class="status" id="status" role="status">Points: one for every tenth of a second you last.</p>
+</main>
+<script src="arcade.js"></script>
+<script>
+const field = document.getElementById('field');
+const ink = field.getContext('2d');
+const LANES = 8, SIZE = 40;
+let lane, blocks, began, last, nextAt, count, running = false;
+
+function step(by) {
+  if (running) lane = Math.max(0, Math.min(LANES - 1, lane + by));
+}
+
+function draw() {
+  ink.clearRect(0, 0, field.width, field.height);
+  ink.fillStyle = '#ff9d8a';
+  for (const block of blocks) ink.fillRect(block.lane * SIZE + 3, block.y, SIZE - 6, SIZE - 6);
+  ink.fillStyle = '#8bd3ff';
+  ink.fillRect(lane * SIZE + 5, field.height - SIZE + 5, SIZE - 10, SIZE - 10);
+}
+
+function frame(now) {
+  if (!running) return;
+  const seconds = (now - began) / 1000;
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  if (now >= nextAt) {
+    count += 1;
+    blocks.push({ lane: count % 3 === 0 ? lane : Math.floor(Math.random() * LANES), y: -SIZE });
+    nextAt = now + Math.max(240, 700 - seconds * 18);
+  }
+  const speed = 170 + seconds * 9;
+  for (const block of blocks) block.y += speed * dt;
+  blocks = blocks.filter((block) => block.y < field.height);
+  const hit = blocks.some((block) => block.lane === lane && block.y + SIZE - 6 > field.height - SIZE + 5);
+  draw();
+  const points = Math.floor(seconds * 10);
+  document.getElementById('status').textContent = `${points} points`;
+  if (hit) {
+    running = false;
+    document.getElementById('start').disabled = false;
+    Arcade.finish('dodge', points, start);
+    return;
+  }
+  requestAnimationFrame(frame);
+}
+
+function start() {
+  lane = 4; blocks = []; count = 0; running = true;
+  began = last = performance.now();
+  nextAt = began + 500;
+  document.getElementById('start').disabled = true;
+  document.querySelector('.over')?.remove();
+  Arcade.state('playing');
+  requestAnimationFrame(frame);
+}
+
+document.getElementById('start').addEventListener('click', start);
+document.getElementById('left').addEventListener('click', () => step(-1));
+document.getElementById('right').addEventListener('click', () => step(1));
+window.addEventListener('keydown', (event) => {
+  if (event.target.tagName === 'INPUT') return;
+  if (event.key === 'ArrowLeft') { step(-1); event.preventDefault(); }
+  if (event.key === 'ArrowRight') { step(1); event.preventDefault(); }
+});
+lane = 4; blocks = [];
+draw();
+</script>
+</body>
+</html>
