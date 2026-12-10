@@ -90,6 +90,16 @@ def play(page, game):
     page.click(f"[data-play={game}]")
     box = page.frame_locator("#frame")
     box.locator("body[data-state=ready]").wait_for(timeout=15000)
+    # The lobby scrolls smoothly to the game. A click computed while the page still moves lands beside
+    # its target, so wait until the page has stood still for 300 ms.
+    page.evaluate("""() => new Promise((done) => {
+        let last = scrollY, still = 0;
+        const timer = setInterval(() => {
+            still = scrollY === last ? still + 1 : 0;
+            last = scrollY;
+            if (still >= 3) { clearInterval(timer); done(); }
+        }, 100);
+    })""")
     if game == "reflex":
         for _ in range(3):
             box.locator("#pad").click()

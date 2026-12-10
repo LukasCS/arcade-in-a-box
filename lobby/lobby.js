@@ -39,7 +39,7 @@ function open(game) {
   $('frame').title = `The game ${game.name}`;
   $('frame').src = `play/${game.id}/`;
   document.body.dataset.playing = game.id;
-  $('player').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('player').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   $('close').focus({ preventScroll: true });
 }
 
